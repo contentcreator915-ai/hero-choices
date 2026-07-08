@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hero Choices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#101B33; --panel:#1A2947; --panel2:#22345A;
+  --signal:#FFC93C; --good:#3FCB6E; --oops:#F26D6D;
+  --ink:#F3F0E8; --dim:#9FB0CF;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--night);color:var(--ink);
+  font-family:'Nunito',system-ui,sans-serif;min-height:100%;}
+body{background-image:radial-gradient(rgba(255,255,255,.045) 1.5px, transparent 1.6px);
+  background-size:22px 22px;}
+.disp{font-family:'Bangers','Nunito',cursive;letter-spacing:.04em;font-weight:400;}
+#app{max-width:560px;margin:0 auto;padding:16px 14px 40px;}
+button{font-family:inherit;cursor:pointer;}
+
+/* ---------- HOME ---------- */
+.hero-head{text-align:center;margin:10px 0 4px;}
+.hero-head h1{font-size:52px;margin:0;color:var(--signal);
+  text-shadow:3px 3px 0 #000;line-height:1;}
+.hero-head p{margin:6px 0 0;color:var(--dim);font-weight:700;font-size:16px;}
+.pointbar{display:flex;justify-content:center;gap:10px;margin:14px 0 18px;}
+.pointbar .pill{background:var(--panel);border:3px solid var(--signal);
+  border-radius:999px;padding:6px 16px;font-weight:900;font-size:16px;color:var(--signal);}
+.ctx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.ctx-tile{background:var(--panel);border:3px solid #000;border-radius:14px;
+  box-shadow:4px 4px 0 #000;padding:12px 6px 10px;text-align:center;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .1s;}
+.ctx-tile:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000;}
+.ctx-tile .em{font-size:36px;line-height:1;}
+.ctx-tile .nm{font-size:13px;font-weight:900;}
+.ctx-tile .st{font-size:12px;color:var(--signal);font-weight:900;}
+.ctx-tile.done{border-color:var(--good);}
+
+/* ---------- PLAY ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.backbtn{background:var(--panel);border:3px solid #000;border-radius:10px;
+  box-shadow:3px 3px 0 #000;color:var(--ink);font-weight:900;font-size:15px;padding:8px 14px;}
+.progress-wrap{flex:1;margin:0 12px;height:16px;background:var(--panel);
+  border:2px solid #000;border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--signal);width:0%;transition:width .3s;}
+.starcount{font-weight:900;color:var(--signal);font-size:16px;white-space:nowrap;}
+.situ-title{background:var(--panel2);border:3px solid #000;border-radius:14px;
+  box-shadow:4px 4px 0 #000;padding:14px 16px;text-align:center;margin-bottom:16px;}
+.situ-title .ctxname{color:var(--signal);font-size:15px;letter-spacing:.08em;margin:0 0 2px;
+  text-transform:uppercase;font-family:'Bangers',cursive;}
+.situ-title h2{margin:0;font-size:24px;font-weight:900;line-height:1.25;}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:420px){.choices{grid-template-columns:1fr;}}
+.choice{background:var(--panel);border:4px solid #000;border-radius:16px;
+  box-shadow:5px 5px 0 #000;padding:18px 10px 16px;text-align:center;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:8px;min-height:150px;
+  justify-content:center;transition:transform .1s;position:relative;}
+.choice:active{transform:translate(2px,2px);box-shadow:3px 3px 0 #000;}
+.choice .em{font-size:52px;line-height:1.1;}
+.choice .lb{font-size:18px;font-weight:900;line-height:1.3;}
+.choice.out{opacity:.35;pointer-events:none;filter:grayscale(1);}
+.choice.pulse{border-color:var(--signal);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+.hintline{text-align:center;color:var(--dim);font-weight:700;margin-top:14px;font-size:15px;}
+
+/* ---------- VERDICT SPLASH ---------- */
+.overlay{position:fixed;inset:0;background:rgba(6,10,22,.88);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:50;}
+.splash{width:100%;max-width:420px;border:5px solid #000;border-radius:20px;
+  box-shadow:8px 8px 0 #000;padding:26px 20px 22px;text-align:center;
+  animation:pop .35s cubic-bezier(.2,1.6,.4,1);}
+@keyframes pop{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+.splash.good{background:var(--good);color:#08240F;}
+.splash.bad{background:var(--oops);color:#3A0B0B;}
+.splash .mark{font-family:'Bangers',cursive;font-size:88px;line-height:1;
+  text-shadow:4px 4px 0 rgba(0,0,0,.25);}
+.splash .word{font-family:'Bangers',cursive;font-size:44px;line-height:1;margin-top:2px;}
+.splash .why{font-size:21px;font-weight:900;margin:14px 0 0;line-height:1.45;}
+.splash .btn{margin-top:20px;background:#000;color:#fff;border:none;border-radius:12px;
+  padding:14px 30px;font-size:20px;font-weight:900;box-shadow:4px 4px 0 rgba(0,0,0,.3);}
+.splash .stars{font-size:30px;margin-top:8px;}
+
+/* ---------- FINISH ---------- */
+.finish{background:var(--panel2);border:4px solid var(--signal);border-radius:20px;
+  box-shadow:6px 6px 0 #000;padding:34px 20px;text-align:center;margin-top:30px;}
+.finish .big{font-size:70px;}
+.finish h2{font-family:'Bangers',cursive;color:var(--signal);font-size:40px;margin:8px 0;}
+.finish p{font-size:20px;font-weight:900;margin:6px 0;}
+.finish .btn{margin-top:18px;background:var(--signal);color:#000;border:3px solid #000;
+  border-radius:12px;padding:14px 28px;font-size:19px;font-weight:900;box-shadow:4px 4px 0 #000;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =============== DATA: 100 situations =============== */
+/* t = situation, r = [emoji, action, why-right], w = [emoji, action, why-wrong] */
+const DATA = [
+{name:"Home", icon:"🏠", s:[
+ {t:"I feel angry.", r:["😮‍💨","I take a deep breath","Breathing calms my body. I can say: I am angry."], w:["👊","I hit my family","Hitting hurts. My family feels sad."]},
+ {t:"I do not like this food.", r:["🙅","I say: No, thank you","Kind words work. Mama understands me."], w:["🍽️💥","I throw the plate","Throwing breaks things. It scares people."]},
+ {t:"I want the TV remote.", r:["🙋","I say: My turn, please","Asking works. I get a turn."], w:["✊📺","I grab the remote","Grabbing is not fair. People feel upset."]},
+ {t:"I feel sad.", r:["🤗","I ask for a hug","A hug helps me. Family loves me."], w:["😱","I scream very loud","Screaming hurts ears. Nobody knows why I scream."]},
+ {t:"My toys are on the floor.", r:["🧸📦","I put toys in the box","Clean room feels good. I find toys fast."], w:["🧸🧸","I leave the mess","Someone can fall. Toys get lost."]},
+ {t:"It is bedtime.", r:["🪥🛏️","I brush teeth and sleep","Sleep makes me strong. Tomorrow is fun."], w:["🎮","I keep playing games","No sleep, tired hero. Tired is hard."]},
+ {t:"Someone is sleeping.", r:["🤫","I walk quietly","Quiet is kind. Sleep is important."], w:["📢","I make loud noise","Noise wakes them up. They feel upset."]},
+ {t:"My hands are dirty before eating.", r:["🧼","I wash hands with soap","Clean hands keep me healthy."], w:["🍕🦠","I eat with dirty hands","Germs make my tummy sick."]},
+ {t:"I want water.", r:["🗣️💧","I say: I want water, please","Words work fast. I get water."], w:["😭","I cry and point","Crying is slow. Words are faster."]},
+ {t:"The door is closed.", r:["✊🚪","I knock and wait","Knocking is polite. The door opens."], w:["💥🚪","I bang on the door","Banging is scary. It can break the door."]},
+ {t:"My brother is talking.", r:["⏳","I wait, then I talk","Waiting is fair. Then people listen to me."], w:["🗯️","I shout over him","Shouting stops his words. He feels upset."]},
+ {t:"I spilled the juice.", r:["🧻","I tell Mama and help clean","Telling is brave. We clean it together."], w:["🙈","I hide the spill","Hiding makes it worse. Someone can slip."]},
+]},
+{name:"School", icon:"🏫", s:[
+ {t:"The teacher is talking.", r:["👂","I listen quietly","Listening helps me learn."], w:["🗣️","I talk loudly","Nobody can hear the teacher."]},
+ {t:"I know the answer.", r:["🙋","I raise my hand","The teacher sees me. Then I answer."], w:["📣","I shout the answer","Shouting is not fair. Everyone wants a turn."]},
+ {t:"I want my friend's pencil.", r:["🙏✏️","I say: Can I borrow it?","Asking is kind. Friends share."], w:["✊✏️","I take it","Taking makes friends sad."]},
+ {t:"We line up at the door.", r:["🚶🚶","I wait in the line","Lines keep everyone safe."], w:["🤜","I push my friends","Pushing hurts. Someone can fall."]},
+ {t:"The work is hard.", r:["🙋📄","I say: Help me, please","Asking for help is smart."], w:["📄💥","I rip the paper","Ripping does not help. The work stays hard."]},
+ {t:"Break time is finished.", r:["🚶🏫","I go back to class","Going back keeps my day good."], w:["⚽","I keep playing","The class waits. I miss learning."]},
+ {t:"My friend falls down.", r:["🤝","I help my friend up","Helping is a hero move."], w:["😂","I laugh at him","Laughing hurts feelings."]},
+ {t:"I need the toilet.", r:["🙋🚻","I ask the teacher","Asking keeps me safe. The teacher knows."], w:["🚪💨","I leave without asking","The teacher worries. Nobody knows where I am."]},
+ {t:"It is my classmate's turn.", r:["⏳🎲","I wait for my turn","Waiting is strong. My turn comes."], w:["✊🎲","I grab the game","Grabbing stops the fun."]},
+ {t:"A new classmate arrives.", r:["👋","I say: Hello, my name is...","Saying hello makes friends."], w:["😒","I look away","He feels alone. No new friend."]},
+ {t:"The lesson is finished.", r:["📚🎒","I put books in my bag","My books stay safe and ready."], w:["📚💥","I throw my books","Books break. I lose my pages."]},
+]},
+{name:"Mall", icon:"🛍️", s:[
+ {t:"I want a toy.", r:["🙏🧸","I ask nicely one time","Asking is calm. Sometimes yes, sometimes no."], w:["😭🧸","I scream and cry","Screaming does not get toys."]},
+ {t:"I walk with my family.", r:["👨‍👦","I stay close to family","Close means safe. We stay together."], w:["🏃💨","I run away alone","Alone is not safe. Family gets scared."]},
+ {t:"I am in the elevator.", r:["1️⃣","I press one button","One button. We go to our floor."], w:["🔢","I press all buttons","The elevator stops everywhere. People get upset."]},
+ {t:"A loud sound happens.", r:["🙉🗣️","I cover ears and tell Baba","Covering helps. Baba helps me."], w:["😱🏃","I scream and run","Running is not safe. I can get lost."]},
+ {t:"I am on the escalator.", r:["🤚","I hold the rail and stand","Holding keeps me safe."], w:["🤸","I play on the escalator","Playing here is dangerous. I can fall."]},
+ {t:"People are waiting in line.", r:["🚶🚶🚶","I wait behind people","Waiting is fair. My turn comes."], w:["🏃➡️","I cut the line","Cutting is not fair. People get angry."]},
+ {t:"I cannot find my family.", r:["🧍🦺","I stand still and find security","Standing still helps. Security calls my family."], w:["🏃🏃","I run everywhere","Running makes me more lost."]},
+ {t:"I am in the food court.", r:["🍟😋","I eat my own food","My food is for me. Yummy and polite."], w:["🫳🍔","I touch other people's food","Their food is theirs. It is not clean."]},
+ {t:"I see toys in the shop.", r:["👀","I look with my eyes","Looking is free. The toy stays nice."], w:["📦✂️","I open the boxes","The shop must sell them. Opening breaks them."]},
+ {t:"The doors open by themselves.", r:["🚶🚪","I walk through and keep going","Walking through is safe."], w:["🕺🚪","I play in the doors","Doors can close on me. People cannot pass."]},
+ {t:"I want to go home.", r:["🗣️🏠","I say: I want to go home","Words tell my family. They understand."], w:["🛌😫","I lie on the floor","The floor is dirty. Nobody understands why."]},
+]},
+{name:"Street", icon:"🚦", s:[
+ {t:"I want to cross the road.", r:["🛑👀","I stop, look, and hold hands","Stop and look keeps me alive."], w:["🏃🚗","I run across the road","Cars are fast. Running is very dangerous."]},
+ {t:"The light shows a red man.", r:["🔴🧍","I wait for the green man","Green man means safe to cross."], w:["🔴🏃","I cross now","Red means cars are coming."]},
+ {t:"My ball rolls to the street.", r:["🧍🗣️","I stop and ask an adult","The adult gets the ball safely."], w:["🏃⚽","I chase the ball","Cars cannot see me. Very dangerous."]},
+ {t:"A stranger offers me candy.", r:["🙅🏃‍♂️","I say no and go to family","My family keeps me safe. I tell Baba."], w:["🚶🍬","I go with the stranger","Strangers are not safe. Never go with them."]},
+ {t:"I am walking outside.", r:["🚶🛤️","I walk on the sidewalk","The sidewalk is for people."], w:["🚶🛣️","I walk in the road","The road is for cars."]},
+ {t:"A car horn beeps loudly.", r:["🧍🙉","I stay still and cover ears","Still is safe. The sound will stop."], w:["🏃🛣️","I run into the road","Running near cars is dangerous."]},
+ {t:"I have trash in my hand.", r:["🗑️","I put it in the bin","Bins keep our street clean."], w:["🗑️❌","I throw it on the street","The street gets dirty. Someone must clean it."]},
+ {t:"I see a cat.", r:["👀🐈","I look, I do not touch","Looking is safe. The cat is happy."], w:["✊🐈","I pull its tail","The cat feels pain. It can scratch me."]},
+ {t:"I wait for the car.", r:["🧍⬅️","I stand back from the road","Standing back keeps me safe."], w:["🧍🛣️","I stand on the road edge","Cars pass very close. I can get hurt."]},
+ {t:"The neighbor says hello.", r:["👋😊","I say: Hello","Saying hello is friendly."], w:["😶🚶","I walk away silent","He feels ignored. Hello is easy."]},
+ {t:"It is dark outside.", r:["🏠👨‍👦","I stay near home and family","Near family is safe at night."], w:["🌙🚶","I walk far alone","Alone in the dark is not safe."]},
+]},
+{name:"Building", icon:"🏢", s:[
+ {t:"The elevator arrives.", r:["🚪➡️🧍","I let people out first","Out first, then in. Easy and polite."], w:["🧍🚪","I block the door","People cannot get out."]},
+ {t:"I go down the stairs.", r:["🤚🪜","I hold the rail, one step","One step at a time is safe."], w:["🤸🪜","I jump down the stairs","Jumping can break my leg."]},
+ {t:"I pass the neighbor's door.", r:["🚶🤫","I walk past quietly","Quiet is kind to neighbors."], w:["✊🚪","I bang on their doors","Banging scares people inside."]},
+ {t:"I am in the corridor.", r:["🚶","I walk quietly","The corridor is shared. Quiet is kind."], w:["🏃📢","I run and shout","People inside hear the noise."]},
+ {t:"The elevator is full.", r:["⏳🛗","I wait for the next one","The next one comes fast."], w:["🤜🛗","I push inside","Pushing hurts people. Too heavy is not safe."]},
+ {t:"The fire alarm rings.", r:["👨‍👦🚶","I go with family and walk out","Together and walking is the safe way."], w:["🙈🛏️","I hide alone","Nobody can find me. Hiding is dangerous."]},
+ {t:"I have a garbage bag.", r:["🗑️","I put it in the garbage room","The building stays clean."], w:["🛍️🚪","I leave it in the corridor","It smells bad. Neighbors feel upset."]},
+ {t:"Someone carries heavy bags.", r:["🚪🤝","I hold the door open","Helping is a hero move."], w:["🤜🚶","I push past them","They can drop the bags."]},
+ {t:"I am in the elevator alone.", r:["1️⃣🛗","I press my floor only","My floor only. Fast and easy."], w:["🔢🛗","I press all the floors","The elevator stops everywhere."]},
+ {t:"I want to play ball.", r:["⚽🏞️","I play in the playground","The playground is for playing."], w:["⚽🏢","I play in the corridor","The ball hits doors and walls."]},
+]},
+{name:"Sport Club", icon:"⚽", s:[
+ {t:"The coach is talking.", r:["🧍👂","I stand and listen","Listening helps me play well."], w:["🏃💨","I run away","I miss the game plan. Coach worries."]},
+ {t:"I wait for the equipment.", r:["🚶🚶","I wait in the line","Everyone gets a turn."], w:["🤜","I push the others","Pushing hurts. It is not fair."]},
+ {t:"I lose the game.", r:["🤝","I say: Good game","Losing is okay. Next game I try again."], w:["💥","I throw things","Throwing is dangerous. The fun stops."]},
+ {t:"My teammate scores a goal.", r:["👏","I clap for my teammate","Clapping makes the team strong."], w:["😠","I get angry","His goal helps our team."]},
+ {t:"It is water break.", r:["🚰","I drink my own bottle","My bottle is clean and mine."], w:["✊🍼","I take someone's bottle","His bottle is his. Germs spread."]},
+ {t:"I feel very tired.", r:["🗣️😮‍💨","I say: I need a rest","Words get me a rest fast."], w:["🛌😫","I lie down and scream","Nobody knows what I need."]},
+ {t:"I have the ball a long time.", r:["🤾➡️","I pass the ball","Passing makes the game fun for all."], w:["✊⚽","I keep it always","Nobody else can play."]},
+ {t:"I am in the changing room.", r:["👕🎒","I put clothes in my bag","My clothes stay clean and found."], w:["👕🪣","I leave clothes on the floor","Clothes get lost and dirty."]},
+ {t:"Someone bumps into me.", r:["🗣️","I say: Please be careful","Words fix it. It was a mistake."], w:["🤜","I hit back","Hitting makes it a fight."]},
+ {t:"The exercise is hard.", r:["🔁💪","I try again slowly","Trying again makes me stronger."], w:["🗯️🚪","I quit and shout","Quitting keeps it hard forever."]},
+ {t:"The session is finished.", r:["👋🧹","I help pack and say goodbye","Helping and goodbye end the day well."], w:["⚽🏃","I keep playing alone","Everyone waits for me."]},
+]},
+{name:"Supermarket", icon:"🛒", s:[
+ {t:"I walk with the cart.", r:["🚶🛒","I walk beside the cart","Beside the cart is safe."], w:["🧍‍♂️🛒","I ride inside the cart","The cart can fall. I am too big."]},
+ {t:"I see the fruit.", r:["🍎1️⃣","I touch only what we buy","The fruit stays fresh for everyone."], w:["🤏🍑","I squeeze all the fruit","Squeezed fruit gets ruined."]},
+ {t:"I want chocolate.", r:["🙏🍫","I ask first, pay first","We pay first. Then it is mine."], w:["😋🍫","I open it and eat","It is not paid. That is taking."]},
+ {t:"There is a checkout line.", r:["🚶🚶","I wait in the line","My turn comes soon."], w:["🏃➡️","I push to the front","People waited first. It is not fair."]},
+ {t:"I pay the cashier.", r:["💵⏳","I pay, wait, say thank you","Pay, take change, thank you. Done!"], w:["✊💵","I grab the change and run","Waiting for change is part of paying."]},
+ {t:"I put jars in the cart.", r:["🫙🤲","I put them in gently","Gentle hands keep glass safe."], w:["🫙💥","I throw them in","Glass breaks. It can cut someone."]},
+ {t:"I take from the shelf.", r:["1️⃣🫴","I take one item","One item. The shelf stays tidy."], w:["📦📦","I pull items down","Things fall and break."]},
+ {t:"I open the freezer.", r:["🧊➡️🚪","I take it and close the door","Open, take, close. The food stays cold."], w:["🧗🧊","I climb inside","The freezer is dangerous and cold."]},
+ {t:"The cashier says hello.", r:["👋","I say: Hello","Hello is friendly and easy."], w:["😶","I look away","She feels ignored."]},
+ {t:"My snack is sold out.", r:["🤷🗣️","I say: Okay, next time","Sold out happens. Next time we find it."], w:["😱","I scream","Screaming does not bring the snack."]},
+ {t:"The basket is heavy.", r:["🙋🧺","I say: Help me, please","Asking gets help fast."], w:["🧺😤","I drag it and get angry","Angry does not make it light. Words do."]},
+]},
+{name:"Playground", icon:"🛝", s:[
+ {t:"The swing is taken.", r:["⏳","I wait for my turn","Heroes wait. Waiting is strong."], w:["🤜","I push the child off","Pushing hurts. The child cries."]},
+ {t:"I want to slide.", r:["🪜🛝","I use the ladder, then slide","Up the ladder, down the slide. Safe!"], w:["🧗🛝","I climb up the slide","Someone slides down. We crash."]},
+ {t:"Small kids are near me.", r:["🚶🧒","I play carefully near them","Careful play keeps small kids safe."], w:["🏃💨","I run fast into them","Small kids fall easily. They get hurt."]},
+ {t:"I want to join a game.", r:["🗣️⚽","I ask: Can I play?","Asking works. Kids say yes."], w:["✊⚽","I grab their ball","Grabbing stops the game. Kids get upset."]},
+ {t:"I am in the sand.", r:["🏰","I dig and build","Building is fun for everyone."], w:["🫳💨","I throw sand","Sand hurts eyes."]},
+ {t:"Someone is mean to me.", r:["🚶🗣️","I walk away and tell an adult","Adults help me. Walking away is strong."], w:["🤜","I hit them","Hitting makes two problems."]},
+ {t:"My turn is finished.", r:["🤝","I give the next child a turn","Sharing turns makes friends."], w:["✊","I stay on the swing","Other kids wait and wait."]},
+ {t:"I fall down.", r:["💪🗣️","I get up and say: I am okay","Getting up is a hero move."], w:["😱⏰","I scream a long time","A small fall needs small words."]},
+ {t:"Kids want the toys.", r:["🤲🧸","I share one toy","Sharing makes the game bigger."], w:["✊🧸","I take all the toys","Nobody can play with me."]},
+ {t:"It is time to go home.", r:["👋","I say: Okay, bye bye","Going home nicely means coming back."], w:["🏃🙈","I run and hide","Family worries and searches."]},
+ {t:"I drink from the fountain.", r:["💧🚶","I drink, then step back","Drink and move. Others can drink."], w:["💦😝","I spit the water","Spitting spreads germs."]},
+]},
+{name:"Swimming Pool", icon:"🏊", s:[
+ {t:"The floor is wet.", r:["🚶💧","I walk slowly","Slow feet do not slip."], w:["🏃💧","I run on the wet floor","Wet floor is slippery. I can fall hard."]},
+ {t:"I want to jump in.", r:["👀💦","I look first, then jump","Looking first keeps everyone safe."], w:["🤸🧍","I jump on someone","Jumping on people hurts them."]},
+ {t:"A boy is on the ladder.", r:["⏳🪜","I wait for my turn","Heroes wait. My turn comes."], w:["✊🪜","I pull him down","Pulling is dangerous in water."]},
+ {t:"I want to splash.", r:["💦➡️","I splash away from people","Splashing away is fun and kind."], w:["💦😖","I splash faces","Water in eyes hurts."]},
+ {t:"I see the deep water.", r:["🙋🌊","I ask first and stay safe","Deep water needs an adult. Asking first."], w:["🏊🌊","I go alone to the deep end","Deep water alone is very dangerous."]},
+ {t:"The whistle blows.", r:["🧍👂","I stop and listen","The whistle means important news."], w:["🏊","I keep swimming","I miss the safety message."]},
+ {t:"I want goggles like his.", r:["🙏🥽","I ask: Can I borrow, please?","Asking is kind. Maybe he says yes."], w:["✊🥽","I take his goggles","Taking makes him upset."]},
+ {t:"I arrive at the pool.", r:["🚿","I shower first","Showering keeps the pool clean."], w:["🏊💨","I skip the shower and jump","The pool gets dirty for everyone."]},
+ {t:"I need the toilet.", r:["🚻","I get out and use the toilet","The toilet is the right place."], w:["🏊🚽","I pee in the pool","The water gets dirty. Everyone swims in it."]},
+ {t:"The lifeguard talks to me.", r:["🧍👂","I stop and listen","The lifeguard keeps me safe."], w:["🏊💨","I swim away","I miss the safety words."]},
+ {t:"A kid is in my way.", r:["🗣️","I say: Excuse me","Words open the way."], w:["🤜","I push him","Pushing in water is dangerous."]},
+ {t:"It is time to leave.", r:["1️⃣🦘","One more jump, then out","One jump, then home. Coming back tomorrow!"], w:["😭🏊","I cry and refuse","Crying makes leaving slow and sad."]},
+]},
+];
+
+/* =============== STATE (in-memory) =============== */
+let state = {view:"home", ctx:0, idx:0, points:0, stars:{}, phase:"pick", order:null, firstTry:true};
+DATA.forEach((c,i)=>state.stars[i]=0);
+
+const app = document.getElementById("app");
+const shuffle = a => a.sort(()=>Math.random()-0.5);
+
+function totalStars(){ return Object.values(state.stars).reduce((a,b)=>a+b,0); }
+
+/* =============== HOME =============== */
+function renderHome(){
+  app.innerHTML = `
+  <div class="hero-head">
+    <h1 class="disp">HERO CHOICES</h1>
+    <p>Tap the hero choice. Become a hero!</p>
+  </div>
+  <div class="pointbar">
+    <div class="pill">⭐ ${totalStars()} / 100</div>
+    <div class="pill">💥 ${state.points} points</div>
+  </div>
+  <div class="ctx-grid">
+    ${DATA.map((c,i)=>`
+      <button class="ctx-tile ${state.stars[i]===c.s.length?'done':''}" onclick="startCtx(${i})">
+        <span class="em">${c.icon}</span>
+        <span class="nm">${c.name}</span>
+        <span class="st">⭐ ${state.stars[i]}/${c.s.length}</span>
+      </button>`).join("")}
+  </div>`;
+}
+
+/* =============== PLAY =============== */
+function startCtx(i){
+  state.ctx=i; state.idx=0;
+  nextSituation();
+}
+function nextSituation(){
+  state.phase="pick"; state.firstTry=true;
+  const situ = DATA[state.ctx].s[state.idx];
+  state.order = shuffle([{k:"r",...toObj(situ.r)},{k:"w",...toObj(situ.w)}]);
+  renderPlay();
+}
+function toObj(a){ return {em:a[0], lb:a[1], why:a[2]}; }
+
+function renderPlay(){
+  const ctx = DATA[state.ctx];
+  const situ = ctx.s[state.idx];
+  const pct = Math.round((state.idx/ctx.s.length)*100);
+  app.innerHTML = `
+  <div class="topbar">
+    <button class="backbtn" onclick="goHome()">◀ Back</button>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="starcount">⭐ ${state.stars[state.ctx]}</div>
+  </div>
+  <div class="situ-title">
+    <p class="ctxname">${ctx.icon} ${ctx.name} — ${state.idx+1} of ${ctx.s.length}</p>
+    <h2>${situ.t}</h2>
+  </div>
+  <div class="choices">
+    ${state.order.map((c,i)=>`
+      <button class="choice" id="ch${i}" onclick="pick(${i})">
+        <span class="em">${c.em}</span>
+        <span class="lb">${c.lb}</span>
+      </button>`).join("")}
+  </div>
+  <p class="hintline">What does a hero do? Tap one!</p>`;
+}
+
+function pick(i){
+  const c = state.order[i];
+  if(c.k==="r"){
+    const gained = state.firstTry ? 2 : 1;
+    state.points += gained;
+    state.stars[state.ctx] = Math.max(state.stars[state.ctx], state.idx+1);
+    showSplash(true, c.why, gained);
+  } else {
+    state.firstTry=false;
+    const right = state.order.find(x=>x.k==="r");
+    showSplash(false, c.why + " Hero choice: " + right.lb + ".");
+  }
+}
+
+function showSplash(good, why, gained){
+  const ov = document.createElement("div");
+  ov.className="overlay";
+  ov.innerHTML = `
+  <div class="splash ${good?'good':'bad'}">
+    <div class="mark">${good?'✔':'✘'}</div>
+    <div class="word">${good?'RIGHT!':'NOT THIS ONE'}</div>
+    <p class="why">${why}</p>
+    ${good?`<div class="stars">${'⭐'.repeat(gained)} +${gained}</div>`:""}
+    <button class="btn" onclick="closeSplash(${good})">${good?'Next ▶':'Try again'}</button>
+  </div>`;
+  document.body.appendChild(ov);
+}
+
+function closeSplash(good){
+  document.querySelector(".overlay").remove();
+  if(good){
+    state.idx += 1;
+    if(state.idx >= DATA[state.ctx].s.length){ renderFinish(); }
+    else { nextSituation(); }
+  } else {
+    // gray out the wrong card, pulse the right one
+    state.order.forEach((c,i)=>{
+      const el = document.getElementById("ch"+i);
+      if(c.k==="w"){ el.classList.add("out"); }
+      else { el.classList.add("pulse"); }
+    });
+    document.querySelector(".hintline").textContent = "Tap the hero choice!";
+  }
+}
+
+/* =============== FINISH =============== */
+function renderFinish(){
+  const ctx = DATA[state.ctx];
+  app.innerHTML = `
+  <div class="finish">
+    <div class="big">${ctx.icon}🏆</div>
+    <h2>${ctx.name.toUpperCase()} HERO!</h2>
+    <p>You finished all ${ctx.s.length} situations.</p>
+    <p>⭐ Total stars: ${totalStars()} / 100</p>
+    <p>💥 Points: ${state.points}</p>
+    <button class="btn" onclick="goHome()">Back to map ▶</button>
+  </div>`;
+}
+
+function goHome(){ state.view="home"; renderHome(); }
+
+renderHome();
+</script>
+</body>
+</html>
